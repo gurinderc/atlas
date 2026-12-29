@@ -1,0 +1,160 @@
+syntax = "proto3";
+
+package atlas.v1;
+
+// Node identification and metadata.
+message NodeInfo {
+  string node_id = 1;
+  string name = 2;
+  string listen_addr = 3;
+  string state = 4;
+  map<string, string> labels = 5;
+  string created_at = 6;
+  string updated_at = 7;
+}
+
+// Version vector entry mapping an origin node to its highest observed sequence.
+message VersionEntry {
+  string node_id = 1;
+  uint64 sequence = 2;
+}
+
+// Causal version vector exchanged between nodes.
+message VersionVectorMsg {
+  repeated VersionEntry entries = 1;
+}
+
+// Mutation operation kind.
+enum OperationType {
+  OPERATION_TYPE_UNSPECIFIED = 0;
+  OPERATION_TYPE_CREATE = 1;
+  OPERATION_TYPE_UPDATE = 2;
+  OPERATION_TYPE_DELETE = 3;
+}
+
+// Immutable mutation operation transferred across nodes.
+message OperationMsg {
+  string op_id = 1;
+  string origin_node = 2;
+  uint64 sequence = 3;
+  uint64 logical_timestamp = 4;
+  string collection_id = 5;
+  string document_id = 6;
+  OperationType op_type = 7;
+  string payload_json = 8;
+  VersionVectorMsg dependencies = 9;
+  string created_at = 10;
+}
+
+// Structured error payload for protocol-level rejections.
+message ErrorDetail {
+  string code = 1;
+  string message = 2;
+}
+
+// --- Node-to-Node Synchronisation RPCs ---
+
+message GetNodeInfoRequest {}
+
+message GetNodeInfoResponse {
+  NodeInfo node = 1;
+  VersionVectorMsg version_vector = 2;
+  uint64 logical_clock = 3;
+}
+
+message SyncRequest {
+  string session_id = 1;
+  string requester_node_id = 2;
+  VersionVectorMsg requester_version_vector = 3;
+  uint32 max_operations = 4;
+}
+
+message SyncResponse {
+  string session_id = 1;
+  string responder_node_id = 2;
+  VersionVectorMsg responder_version_vector = 3;
+  repeated OperationMsg operations = 4;
+  bool has_more = 5;
+  ErrorDetail error = 6;
+}
+
+message ExchangeOperationsRequest {
+  string session_id = 1;
+  string sender_node_id = 2;
+  repeated OperationMsg operations = 3;
+}
+
+message ExchangeOperationsResponse {
+  string session_id = 1;
+  uint32 accepted_count = 2;
+  uint32 duplicate_count = 3;
+  uint32 rejected_count = 4;
+  VersionVectorMsg updated_version_vector = 5;
+  repeated ErrorDetail errors = 6;
+}
+
+message AckRequest {
+  string session_id = 1;
+  string acking_node_id = 2;
+  VersionVectorMsg acknowledged_version_vector = 3;
+}
+
+message AckResponse {
+  bool ok = 1;
+  ErrorDetail error = 2;
+}
+
+message SyncStatusRequest {
+  string session_id = 1;
+}
+
+message SyncStatusResponse {
+  string session_id = 1;
+  string state = 2;
+  VersionVectorMsg version_vector = 3;
+  uint64 logical_clock = 4;
+}
+
+service NodeSyncService {
+  rpc GetNodeInfo(GetNodeInfoRequest) returns (GetNodeInfoResponse);
+  rpc InitiateSync(SyncRequest) returns (SyncResponse);
+  rpc ExchangeOperations(ExchangeOperationsRequest) returns (ExchangeOperationsResponse);
+  rpc AcknowledgeSync(AckRequest) returns (AckResponse);
+  rpc GetSyncStatus(SyncStatusRequest) returns (SyncStatusResponse);
+}
+
+// --- Coordinator Registration and Peer Discovery RPCs ---
+
+message RegisterNodeRequest {
+  NodeInfo node = 1;
+}
+
+message RegisterNodeResponse {
+  bool registered = 1;
+  repeated NodeInfo peers = 2;
+  ErrorDetail error = 3;
+}
+
+message HeartbeatRequest {
+  string node_id = 1;
+  string state = 2;
+}
+
+message HeartbeatResponse {
+  bool ok = 1;
+  repeated NodeInfo peers = 2;
+}
+
+message ListPeersRequest {
+  string requesting_node_id = 1;
+}
+
+message ListPeersResponse {
+  repeated NodeInfo peers = 1;
+}
+
+service CoordinatorService {
+  rpc RegisterNode(RegisterNodeRequest) returns (RegisterNodeResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  rpc ListPeers(ListPeersRequest) returns (ListPeersResponse);
+}
