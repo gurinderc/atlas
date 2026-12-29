@@ -4,6 +4,7 @@ pub mod conflict;
 pub mod discovery;
 pub mod engine;
 pub mod error;
+pub mod inspection;
 pub mod resolution;
 pub mod tombstone;
 
@@ -16,6 +17,7 @@ pub use engine::{
     bidirectional_sync, LocalSyncTarget, RemoteApplyStatus, SyncServerBackend, SyncSummary,
 };
 pub use error::{Result, SyncError};
+pub use inspection::{inspect_all_conflicts, inspect_document_conflicts, ConflictReport};
 pub use resolution::{resolve_document_history, ConflictResolution, OpOrderKey, ResolvedDocument};
 pub use tombstone::{
     collect_acknowledged_tombstones, is_blocked_by_tombstone, list_tombstones, Tombstone,
