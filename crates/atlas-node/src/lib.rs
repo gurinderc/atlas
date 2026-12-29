@@ -1,5 +1,6 @@
 //! Standalone local-first Atlas node engine.
 
+pub mod documents;
 pub mod error;
 pub mod node;
 
