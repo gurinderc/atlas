@@ -5,6 +5,7 @@ pub mod discovery;
 pub mod engine;
 pub mod error;
 pub mod resolution;
+pub mod tombstone;
 
 pub use conflict::{
     classify_operation_pair, detect_document_conflicts, operation_version_vector, touched_fields,
@@ -16,3 +17,6 @@ pub use engine::{
 };
 pub use error::{Result, SyncError};
 pub use resolution::{resolve_document_history, ConflictResolution, OpOrderKey, ResolvedDocument};
+pub use tombstone::{
+    collect_acknowledged_tombstones, is_blocked_by_tombstone, list_tombstones, Tombstone,
+};

@@ -17,6 +17,9 @@ pub enum SyncError {
     #[error("protocol error: {0}")]
     Protocol(#[from] ProtocolError),
 
+    #[error("sqlite error: {0}")]
+    Sqlite(#[from] rusqlite::Error),
+
     #[error("invalid operation: {0}")]
     InvalidOperation(String),
 }
