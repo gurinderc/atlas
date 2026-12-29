@@ -13,3 +13,33 @@ members = [
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+
+[workspace.dependencies]
+atlas-core = { path = "crates/atlas-core" }
+atlas-storage = { path = "crates/atlas-storage" }
+atlas-protocol = { path = "crates/atlas-protocol" }
+atlas-sync = { path = "crates/atlas-sync" }
+atlas-node = { path = "crates/atlas-node" }
+atlas-coordinator = { path = "crates/atlas-coordinator" }
+
+tokio = { version = "1.42", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4.5", features = ["derive"] }
+
+prost = "0.13"
+prost-types = "0.13"
+tonic = "0.12"
+tonic-build = "0.12"
+protoc-bin-vendored = "3.1"
+
+rusqlite = { version = "0.32", features = ["bundled"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "postgres", "uuid", "chrono", "json"] }
+
+axum = "0.7"
+tower-http = { version = "0.6", features = ["cors"] }
