@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/atlas-core",
+    "crates/atlas-storage",
+    "crates/atlas-protocol",
+    "crates/atlas-sync",
+    "crates/atlas-node",
+    "crates/atlas-coordinator",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
